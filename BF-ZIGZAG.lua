@@ -1,11 +1,15 @@
---========================================================
--- BIGFROOT THAI - ZIGZAG V2.6.5 TWO MAP + DROPDOWN THAI FULL MERGED
+-- BIGFROOT THAI ZIGZAG V2.6.8 | TD stage translation
+local source=[====[--========================================================
+-- BIGFROOT THAI - ZIGZAG V2.6.8 THREE MAP + TOWER DEFENSE THAI FULL MERGED
 -- BASE: USER-PROVIDED WORKING V2.5.2 FIXED (V2.5.1)
 -- BF v1.8.2 RACE + BF v1.8.6 HALLOWEEN + BF v1.8.7 TASK PRIORITY + BF v2.0.1 UFO/BAT + Break and Steal an Egg
 -- Translator engine, source URL, theme and old mappings preserved
 -- No RenderStepped / no permanent full-scan loop
 --========================================================
 
+-- Translation-only mode is used after teleport; do not start the BF loader twice.
+local ZIGZAG_TRANSLATOR_ONLY = (...) == true
+local IS_TD_UNIVERSE = game.GameId == 7660436108
 local Players=game:GetService("Players")
 local CoreGui=game:GetService("CoreGui")
 local StarterGui=game:GetService("StarterGui")
@@ -1467,6 +1471,421 @@ for en,th in pairs(T) do
     LOWER[string.lower(en)]=th
 end
 
+-- V2.6.6: isolated third map (tower-defense UI), no merge into old dictionaries.
+local TD_TEXT={
+    ["Macro"]="มาโคร",
+    ["Macro Maps"]="มาโครแยกตามแผนที่",
+    ["Record / Play"]="บันทึก / เล่น",
+    ["Infinite Maps"]="แผนที่ไม่สิ้นสุด",
+    ["Other Maps"]="แผนที่อื่นๆ",
+    ["Map"]="แผนที่",
+    ["Maps"]="แผนที่",
+    ["Assign"]="กำหนด",
+    ["Assigned"]="กำหนดแล้ว",
+    ["no maps assigned"]="ยังไม่ได้กำหนดแผนที่",
+    ["Planet Namak"]="ดาวนามัค",
+    ["Marine's Ford"]="มารีนฟอร์ด",
+    ["Karakura Town"]="เมืองคาราคุระ",
+    ["Shibuya"]="ชิบูย่า",
+    ["Demon District"]="เขตปีศาจ",
+    ["Devil City"]="เมืองปีศาจ",
+    ["Soul Society"]="โซลโซไซตี้",
+    ["West City (Ruined)"]="เมืองตะวันตก (ปรักหักพัง)",
+    ["Culling Games"]="เกมคัดสรร",
+    ["Doldrey"]="ดอลเดรย์",
+    ["Sword Arena"]="สนามประลองดาบ",
+    ["Cochlea"]="คอเคลีย",
+    ["Files"]="ไฟล์",
+    ["Name"]="ชื่อ",
+    ["new macro name"]="ชื่อมาโครใหม่",
+    ["Run"]="การทำงาน",
+    ["Record Macro"]="บันทึกมาโคร",
+    ["Play Macro"]="เล่นมาโคร",
+    ["Equip Macro Units"]="จัดยูนิตตามมาโคร",
+    ["Play By"]="เล่นตามเงื่อนไข",
+    ["Money"]="เงิน",
+    ["Time"]="เวลา",
+    ["Wave"]="เวฟ",
+    ["Steps"]="ขั้นตอน",
+    ["Step"]="ขั้นตอน",
+    ["Picked macro"]="มาโครที่เลือก",
+    ["Action"]="การกระทำ",
+    ["Unit"]="ยูนิต",
+    ["Units"]="ยูนิต",
+    ["Yen"]="เยน",
+    ["no steps"]="ยังไม่มีขั้นตอน",
+    ["macro JSON or a link"]="JSON มาโคร หรือลิงก์",
+    ["Import (saves under Name)"]="นำเข้า (บันทึกตามชื่อที่ตั้ง)",
+    ["Copy Picked Macro"]="คัดลอกมาโครที่เลือก",
+    ["idle"]="ว่าง",
+    ["playing"]="กำลังเล่น",
+    ["recording"]="กำลังบันทึก",
+    ["waiting"]="กำลังรอ",
+    ["Auto Play"]="เล่นอัตโนมัติ",
+    ["BigFroot Auto Play"]="เล่นอัตโนมัติ BigFroot",
+    ["Game's Auto Play"]="เล่นอัตโนมัติของเกม",
+    ["Use The Game's Auto Play"]="ใช้ระบบเล่นอัตโนมัติของเกม",
+    ["Placement"]="การวางยูนิต",
+    ["Path Position"]="ตำแหน่งตามเส้นทาง",
+    ["Spacing"]="ระยะห่าง",
+    ["Cover All Lanes"]="ครอบคลุมทุกเส้นทาง",
+    ["Show Placement Grid"]="แสดงตารางวางยูนิต",
+    ["Show Placement ลายตาราง"]="แสดงตารางวางยูนิต",
+    ["Behaviour"]="พฤติกรรม",
+    ["Behavior"]="พฤติกรรม",
+    ["Farm Units First"]="วางยูนิตหาเงินก่อน",
+    ["Auto Upgrade"]="อัปเกรดอัตโนมัติ",
+    ["Upgrade While Saving"]="อัปเกรดระหว่างเก็บเงิน",
+    ["Walk Like A Player"]="เดินเหมือนผู้เล่น",
+    ["Map Paths"]="เส้นทางในแผนที่",
+    ["maps not listed play the main Path Position"]="แผนที่ที่ไม่ได้ระบุจะใช้ตำแหน่งตามเส้นทางหลัก",
+    ["Unit Settings"]="ตั้งค่ายูนิต",
+    ["Place Priority"]="ลำดับความสำคัญในการวาง",
+    ["Upgrade Priority"]="ลำดับความสำคัญในการอัปเกรด",
+    ["Max Place"]="จำนวนวางสูงสุด",
+    ["Max Upgrade"]="ระดับอัปเกรดสูงสุด",
+    ["Place From Wave"]="เริ่มวางตั้งแต่เวฟ",
+    ["Upgrade From Wave"]="เริ่มอัปเกรดตั้งแต่เวฟ",
+    ["Sell On Wave"]="ขายเมื่อถึงเวฟ",
+    ["Place On Hill"]="วางบนพื้นที่สูง",
+    ["start"]="เริ่มต้น",
+    ["Main"]="หลัก",
+    ["Slot"]="ช่อง",
+    ["Mode"]="โหมด",
+    ["Loop"]="วนซ้ำ",
+    ["Routine"]="ชุดลำดับการเล่น",
+    ["Refresh Presets"]="รีเฟรชพรีเซ็ต",
+    ["Preset"]="พรีเซ็ต",
+    ["Join"]="เข้าด่าน",
+    ["Stage Farm"]="ฟาร์มด่าน",
+    ["Modes"]="โหมดต่างๆ",
+    ["Teams"]="ทีม",
+    ["Game"]="เกม",
+    ["Lobby"]="ล็อบบี้",
+    ["Minigames"]="มินิเกม",
+    ["Auto Join"]="เข้าด่านอัตโนมัติ",
+    ["Auto Join Stage"]="เข้าด่านอัตโนมัติ",
+    ["Story"]="เนื้อเรื่อง",
+    ["World"]="โลก",
+    ["Legend World"]="โลกตำนาน",
+    ["Raid"]="เรด",
+    ["Amusement Park"]="สวนสนุก",
+    ["Act / Stage"]="บท / ด่าน",
+    ["Difficulty"]="ความยาก",
+    ["Normal"]="ปกติ",
+    ["Hard"]="ยาก",
+    ["Matchmaking"]="จับคู่ผู้เล่น",
+    ["Bounties"]="ภารกิจค่าหัว",
+    ["Play"]="เล่น",
+    ["Auto Bounty"]="ทำภารกิจค่าหัวอัตโนมัติ",
+    ["Spend (off)"]="ใช้ทรัพยากร (ปิด)",
+    ["Reroll Spend Bounties"]="ใช้ทรัพยากรสุ่มภารกิจค่าหัวใหม่",
+    ["Redeem Blank Tokens"]="แลกโทเคนเปล่า",
+    ["Challenges"]="ภารกิจท้าทาย",
+    ["Auto Join Challenges"]="เข้าภารกิจท้าทายอัตโนมัติ",
+    ["Kinds"]="ประเภท",
+    ["Resource"]="ทรัพยากร",
+    ["Boost"]="บูสต์",
+    ["Elemental"]="ธาตุ",
+    ["Weekly"]="รายสัปดาห์",
+    ["Daily"]="รายวัน",
+    ["Skip Modifiers"]="ข้ามเงื่อนไขพิเศษ",
+    ["Resource Challenge"]="ภารกิจท้าทายทรัพยากร",
+    ["Boost Challenge"]="ภารกิจท้าทายบูสต์",
+    ["Elemental Stone Challenge"]="ภารกิจท้าทายหินธาตุ",
+    ["Weekly Challenge"]="ภารกิจท้าทายรายสัปดาห์",
+    ["Daily Challenge"]="ภารกิจท้าทายรายวัน",
+    ["Short Range"]="ระยะโจมตีสั้น",
+    ["Shield Enemies"]="ศัตรูมีโล่",
+    ["Tank Enemies"]="ศัตรูถึก",
+    ["Regen Enemies"]="ศัตรูฟื้นพลังชีวิต",
+    ["Gates"]="ประตูมิติ",
+    ["Auto Join Gates"]="เข้าประตูมิติอัตโนมัติ",
+    ["Advanced (Hard)"]="ขั้นสูง (ยาก)",
+    ["Gate Kinds"]="ประเภทประตูมิติ",
+    ["Rookie Contract"]="สัญญามือใหม่",
+    ["Standard Contract"]="สัญญามาตรฐาน",
+    ["Elite Contract"]="สัญญาชั้นยอด",
+    ["Mythic Contract"]="สัญญามิธิค",
+    ["Mythical Contract"]="สัญญามิธิค",
+    ["มิธิค Contract"]="สัญญามิธิค",
+    ["Elite..."]="ชั้นยอด...",
+    ["Rewards (blank = any)"]="รางวัล (เว้นว่าง = ทั้งหมด)",
+    ["Weekly Tower"]="หอคอยรายสัปดาห์",
+    ["Auto Weekly Tower"]="เล่นหอคอยรายสัปดาห์อัตโนมัติ",
+    ["World Boss"]="บอสโลก",
+    ["Auto World Boss"]="สู้บอสโลกอัตโนมัติ",
+    ["Queue Time"]="เวลารอคิว",
+    ["12 players, queue only, no farm units"]="ผู้เล่น 12 คน รอคิวเท่านั้น ไม่ใช้ยูนิตหาเงิน",
+    ["Portals"]="พอร์ทัล",
+    ["Portal"]="พอร์ทัล",
+    ["Auto Portal"]="เข้าพอร์ทัลอัตโนมัติ",
+    ["Auto Next Portal"]="เข้าพอร์ทัลถัดไปอัตโนมัติ",
+    ["Most Uses Left First"]="เลือกอันที่เหลือจำนวนใช้มากที่สุดก่อน",
+    ["Augment To Tier"]="เพิ่มระดับพอร์ทัล",
+    ["Portals (blank = any)"]="พอร์ทัล (เว้นว่าง = ทั้งหมด)",
+    ["Banana Island Portal"]="พอร์ทัลเกาะกล้วย",
+    ["Infinity Castle"]="ปราสาทไร้ขอบเขต",
+    ["Auto Infinity Castle"]="เล่นปราสาทไร้ขอบเขตอัตโนมัติ",
+    ["Traitless"]="ไม่มีคุณสมบัติพิเศษ",
+    ["Floor"]="ชั้น",
+    ["Next Floor"]="ชั้นถัดไป",
+    ["Fixed Floor"]="กำหนดชั้นเอง",
+    ["Events / Boss Rush"]="กิจกรรม / ตะลุยบอส",
+    ["Auto Join Event"]="เข้ากิจกรรมอัตโนมัติ",
+    ["Events (first picked joins)"]="กิจกรรม (เข้าอันแรกที่เลือก)",
+    ["Auto Equip Team"]="จัดทีมอัตโนมัติ",
+    ["Saved Teams"]="ทีมที่บันทึกไว้",
+    ["No saved teams (the game's Teams menu)"]="ยังไม่มีทีมที่บันทึกไว้ (ในเมนูทีมของเกม)",
+    ["Keep Current"]="ใช้ทีมปัจจุบัน",
+    ["Auto Chess"]="หมากรุกอัตโนมัติ",
+    ["Auto Chess · playing"]="หมากรุกอัตโนมัติ · กำลังเล่น",
+    ["waiting: Auto Chess is playing"]="กำลังรอ: ระบบหมากรุกกำลังเล่นอยู่",
+    ["Auto Join · waiting: Auto Chess is playing"]="เข้าด่านอัตโนมัติ · กำลังรอระบบหมากรุก",
+    ["Login Rewards"]="รางวัลล็อกอิน",
+    ["Evil Elegance"]="ความสง่างามแห่งปีศาจ",
+    ["Wa..."]="เวฟ...",
+    ["lifetime"]="ตลอดชีพ",
+    ["Expires"]="หมดอายุ",
+    ["Grid"]="ตาราง",
+    ["Priority"]="ลำดับความสำคัญ",
+
+    -- V2.6.7: Game / Lobby / Minigames / Other / dropdowns (TD only).
+    ["Match"]="การแข่งขัน",
+    ["Auto Vote Start"]="โหวตเริ่มเกมอัตโนมัติ",
+    ["Auto Skip Wave"]="ข้ามเวฟอัตโนมัติ",
+    ["End"]="จบเกม",
+    ["Auto Next"]="ไปด่านถัดไปอัตโนมัติ",
+    ["Auto Retry"]="เล่นด่านเดิมใหม่อัตโนมัติ",
+    ["Auto Leave"]="ออกจากด่านอัตโนมัติ",
+    ["Vote To End (XP)"]="โหวตจบเกม (XP)",
+    ["In the lobby"]="อยู่ในล็อบบี้",
+    ["Wave Rules"]="เงื่อนไขตามเวฟ",
+    ["Sell Farm Units"]="ขายยูนิตหาเงิน",
+    ["Sell All Units (Infinite)"]="ขายยูนิตทั้งหมด (โหมดไม่สิ้นสุด)",
+    ["Leave"]="ออกจากด่าน",
+    ["Lobby On Wave"]="กลับล็อบบี้เมื่อถึงเวฟ",
+    ["Lobby On Infinite Wave"]="กลับล็อบบี้เมื่อถึงเวฟในโหมดไม่สิ้นสุด",
+    ["Leave When Players Below"]="ออกเมื่อจำนวนผู้เล่นต่ำกว่าที่กำหนด",
+    ["Abilities"]="สกิล",
+    ["Auto Ability"]="ใช้สกิลอัตโนมัติ",
+    ["Ainz Nuke On Final Boss"]="ใช้ท่าไม้ตาย Ainz กับบอสสุดท้าย",
+    ["Cast When"]="ใช้สกิลเมื่อ",
+    ["Whenever"]="ทุกครั้งที่ใช้ได้",
+    ["Special Unit Autos"]="ระบบอัตโนมัติของยูนิตพิเศษ",
+    ["Event Modes"]="โหมดกิจกรรม",
+    ["Auto Card"]="เลือกการ์ดอัตโนมัติ",
+    ["Slow Fight"]="ต่อสู้แบบช้า",
+    ["Claim Ainz Staff"]="รับคทา Ainz",
+    ["Kitchen Madness"]="ครัวสุดป่วน",
+    ["Side Vote"]="โหวตเลือกฝ่าย",
+    ["Auto Food"]="ระบบอาหารอัตโนมัติ",
+    ["Auto Trials"]="ทำบททดสอบอัตโนมัติ",
+    ["Trials From Wave"]="เริ่มบททดสอบตั้งแต่เวฟ",
+    ["Trials + Lairs"]="บททดสอบ + รังบอส",
+    ["Auto THE ONE"]="ใช้ THE ONE อัตโนมัติ",
+    ["Buy Shards (Boar Hat)"]="ซื้อชาร์ด (Boar Hat)",
+    ["Kaneki Doors + Flowers"]="ประตู + ดอกไม้ของ Kaneki",
+    ["RC Abilities (Cochlea)"]="สกิล RC (คอเคลีย)",
+    ["Boss Lair"]="รังบอส",
+    ["Wave Vote"]="โหวตเวฟ",
+    ["Easy"]="ง่าย",
+    ["Relight Torches"]="จุดคบเพลิงใหม่",
+    ["Play Stored Cards"]="ใช้การ์ดที่เก็บไว้",
+    ["Move Units To Boss"]="ย้ายยูนิตไปหาบอส",
+    ["Card Picks"]="การเลือกการ์ด",
+    ["Pick"]="เลือก",
+    ["Auto Pick Cards"]="เลือกการ์ดอัตโนมัติ",
+    ["Lower Tier First"]="เลือกระดับต่ำก่อน",
+    ["Start Card"]="การ์ดเริ่มต้น",
+    ["Auto"]="อัตโนมัติ",
+    ["Skip Trade-offs"]="ข้ามการ์ดที่มีข้อแลกเปลี่ยน",
+    ["Higher Tier First"]="เลือกระดับสูงก่อน",
+    ["Card Priority (drag to order)"]="ลำดับการ์ด (ลากเพื่อจัดลำดับ)",
+    ["Damage"]="พลังโจมตี",
+    ["Cooldown"]="เวลาคูลดาวน์",
+    ["Range"]="ระยะโจมตี",
+    ["Enemy Shield"]="โล่ศัตรู",
+    ["Enemy Speed"]="ความเร็วศัตรู",
+    ["Enemy Health"]="พลังชีวิตศัตรู",
+    ["Add An Effect"]="เพิ่มเอฟเฟกต์",
+    ["Claims & Shops"]="รับรางวัลและร้านค้า",
+    ["Claims"]="รับรางวัล",
+    ["Daily Login Rewards"]="รางวัลล็อกอินรายวัน",
+    ["Quests"]="เควสต์",
+    ["Battle Pass"]="แบทเทิลพาส",
+    ["Index Rewards"]="รางวัลสมุดสะสม",
+    ["Level Milestones"]="รางวัลตามระดับเลเวล",
+    ["Event Rewards"]="รางวัลกิจกรรม",
+    ["Auto Redeem Codes"]="แลกโค้ดอัตโนมัติ",
+    ["nothing new to claim"]="ยังไม่มีรางวัลใหม่ให้รับ",
+    ["Travelling Merchant"]="พ่อค้าเร่",
+    ["Traveling Merchant"]="พ่อค้าเร่",
+    ["Auto Buy Merchant"]="ซื้อจากพ่อค้าเร่อัตโนมัติ",
+    ["Items"]="ไอเทม",
+    ["Pay With Gems Too"]="อนุญาตให้จ่ายด้วยเพชรด้วย",
+    ["Event Shop"]="ร้านค้ากิจกรรม",
+    ["Auto Buy Event Shop"]="ซื้อจากร้านกิจกรรมอัตโนมัติ",
+    ["Keep Tokens"]="จำนวนโทเคนที่เก็บสำรอง",
+    ["Auto Buy Token Shops"]="ซื้อจากร้านโทเคนอัตโนมัติ",
+    ["Shops"]="ร้านค้า",
+    ["Gold Shop"]="ร้านค้าทอง",
+    ["Auto Buy Gold Shop"]="ซื้อจากร้านทองอัตโนมัติ",
+    ["Keep Gold"]="จำนวนทองที่เก็บสำรอง",
+    ["Raid Shop"]="ร้านค้าเรด",
+    ["Auto Buy Raid Shop"]="ซื้อจากร้านเรดอัตโนมัติ",
+    ["Auto Sell Units"]="ขายยูนิตอัตโนมัติ",
+    ["Auto Sell New Units"]="ขายยูนิตที่ได้ใหม่อัตโนมัติ",
+    ["Summon"]="อัญเชิญ",
+    ["Auto Summon"]="อัญเชิญอัตโนมัติ",
+    ["Banner (no target)"]="ตู้อัญเชิญ (เมื่อไม่มีเป้าหมาย)",
+    ["EventClover"]="ตู้กิจกรรมโคลเวอร์",
+    ["Refresh Targets"]="รีเฟรชเป้าหมาย",
+    ["Stop When Obtained"]="หยุดเมื่อได้รับตัวที่ต้องการ",
+    ["Shiny Only"]="เฉพาะตัว Shiny",
+    ["Keep Gems"]="จำนวนเพชรที่เก็บสำรอง",
+    ["Rerolls"]="สุ่มใหม่",
+    ["Reroll"]="สุ่มใหม่",
+    ["Auto Reroll"]="สุ่มใหม่อัตโนมัติ",
+    ["Trait (Star Remnant)"]="คุณสมบัติพิเศษ (Star Remnant)",
+    ["Refresh Units"]="รีเฟรชยูนิต",
+    ["Max Rolls"]="จำนวนสุ่มสูงสุด",
+    ["Keep Items"]="จำนวนไอเทมที่เก็บสำรอง",
+    ["Only At 100%+ Worthiness"]="เฉพาะเมื่อค่าความคู่ควร 100% ขึ้นไป",
+    ["Stop At"]="หยุดเมื่อได้",
+    ["Traits"]="คุณสมบัติพิเศษ",
+    ["Trait"]="คุณสมบัติพิเศษ",
+    ["Protect Rarity"]="ป้องกันการสุ่มทับระดับความหายาก",
+    ["Stat Grade"]="เกรดค่าสถานะ",
+    ["Stat (Perfect Cube)"]="ค่าสถานะ (Perfect Cube)",
+    ["Potency"]="ประสิทธิภาพ",
+    ["Curse Buff"]="บัฟคำสาป",
+    ["Curse Buff At Least"]="บัฟคำสาปขั้นต่ำ",
+    ["Auto Train (Worthiness)"]="ฝึกค่าความคู่ควรอัตโนมัติ",
+    ["Auto Train"]="ฝึกอัตโนมัติ",
+    ["Worthiness Target %"]="เป้าหมายค่าความคู่ควร %",
+    ["Worthiness"]="ค่าความคู่ควร",
+    ["Chess vs Bots"]="หมากรุกกับบอท",
+    ["Bot"]="บอท",
+    ["Pace"]="จังหวะการเล่น",
+    ["Time Control"]="รูปแบบเวลา",
+    ["Rapid"]="หมากรุกเร็ว",
+    ["Color"]="สีหมาก",
+    ["Think Time"]="เวลาคิด",
+    ["Daily Solvers"]="ระบบแก้มินิเกมรายวัน",
+    ["Solvers"]="ระบบแก้ปริศนา",
+    ["Reel Rush"]="ตกปลา Reel Rush",
+    ["Guess The Unit"]="ทายยูนิต",
+    ["Sudoku"]="ซูโดกุ",
+    ["Find The Word"]="ค้นหาคำศัพท์",
+    ["Rhythm Champion"]="แชมป์จังหวะ",
+    ["Beat Clash"]="ประลองจังหวะ",
+    ["Crusadle"]="ครูเซเดิล",
+    ["Flashback"]="ทดสอบความจำ",
+    ["Bullseye"]="ยิงเป้า",
+    ["Tic Tac Toe"]="โอเอ็กซ์",
+    ["Battleship"]="เกมเรือรบ",
+    ["Mind Read"]="อ่านใจ",
+    ["Ichi"]="อิจิ",
+    ["Pool"]="พูล (บิลเลียด)",
+    ["Unit Hunt"]="ตามหายูนิต",
+    ["Solve In Matches"]="แก้ปริศนาระหว่างเล่นด่าน",
+    ["Black Screen"]="หน้าจอดำ",
+    ["Delete Map"]="ลบฉากแผนที่",
+    ["Delete Enemies"]="ลบศัตรูจากการแสดงผล",
+    ["This Stage"]="ด่านนี้",
+}
+local TD_LOWER={}
+for en,th in pairs(TD_TEXT) do TD_LOWER[string.lower(en)]=th end
+local TD_ANCHORS={
+    ["macro maps"]=true, ["record / play"]=true,
+    ["bigfroot auto play"]=true, ["game's auto play"]=true,
+    ["auto join stage"]=true, ["auto infinity castle"]=true,
+    ["auto equip team"]=true, ["equip macro units"]=true,
+    ["มาโครแยกตามแผนที่"]=true, ["เล่นอัตโนมัติ BigFroot"]=true,
+    ["เล่นอัตโนมัติของเกม"]=true,
+}
+local TD_STAGE_ANCHORS={
+    ["auto vote start"]=true, ["auto skip wave"]=true,
+    ["wave rules"]=true, ["unit settings"]=true,
+    ["card picks"]=true, ["trials + lairs"]=true,
+    ["เงื่อนไขตามเวฟ"]=true, ["ตั้งค่ายูนิต"]=true,
+    ["การเลือกการ์ด"]=true, ["บททดสอบ + รังบอส"]=true,
+}
+local function IsTDAnchor(raw)
+    if type(raw)~="string" then return false end
+    local plain=raw:gsub("<[^>]+>",""):match("^%s*(.-)%s*$")
+    return TD_ANCHORS[string.lower(plain)]==true or TD_ANCHORS[plain]==true
+        or (IS_TD_UNIVERSE and TD_STAGE_ANCHORS[string.lower(plain)]==true)
+end
+local function TranslateTDLine(c)
+    local function exact(v)
+        return TD_LOWER[string.lower(v)]
+    end
+    local v=exact(c)
+    if v then return v end
+    -- V2.6.7: match statistics and chess bot costs, scoped to TD.
+    local wave,units,runs,skips=c:match("^Wave%s+(%d+)%s+(%d+)%s+units? out%s+(%d+)%s+runs?%s+(%d+)%s+skips?$")
+    if wave then return "เวฟ "..wave.." | วางยูนิต "..units.." ตัว | เล่น "..runs.." รอบ | ข้าม "..skips.." ครั้ง" end
+    local bot,cost=c:match("^(.-)%s+%(([0-9,]+)%s+Gold%)$")
+    if bot then return bot.." ("..cost.." ทอง)" end
+    local order,effect=c:match("^(%d+)%s+(.+)$")
+    if order and exact(effect) then return order.." "..exact(effect) end
+    local a,b,n,m=c:match("^(.-)%s*·%s*(.-)%s*·%s*(%d+)%s*/%s*(%d+)%s+clears left$")
+    if a and exact(a) and exact(b) then
+        return exact(a).." · "..exact(b).." · เหลือ "..n.."/"..m.." รอบ"
+    end
+    a,b,n=c:match("^Floor%s+(%d+)%s+open%s*·%s*(%d+)%s*/%s*(%d+)%s+runs$")
+    if a then return "ชั้น "..a.." เปิดแล้ว · เล่น "..b.."/"..n.." รอบ" end
+    a,b=c:match("^[Nn]ext floor%s+(%d+)%s*·%s*plays floor%s+(%d+)$")
+    if a then return "ชั้นถัดไป "..a.." · เล่นชั้น "..b end
+    a,b=c:match("^(%d+)%s+gates? open%s*·%s*next:%s*(.+)$")
+    if a then
+        local contract,reward=b:match("^(.- Contract)%s+(.+)$")
+        if contract then b=(exact(contract) or contract).." "..reward end
+        return "ประตูมิติเปิด "..a.." แห่ง · ถัดไป: "..b
+    end
+    a,b,n=c:match("^(%d+)%s+portals? with uses left%s*·%s*next:%s*(.-)%s*%((%d+)%s+uses? left%)$")
+    if a then
+        local name,tier=b:match("^(.-)%s+(T%d+)$")
+        if name then b=(exact(name) or name).." "..tier end
+        return "พอร์ทัลที่ยังใช้ได้ "..a.." แห่ง · ถัดไป: "..b.." (เหลือ "..n.." ครั้ง)"
+    end
+    a,b,n,m=c:match("^Plays%s+(.-)%s+Act%s+(%d+)%s*%-%s*(.-)%s+(%S+)$")
+    if a then return "เล่น "..(exact(a) or a).." บท "..b.." - "..(exact(n) or n).." "..(exact(m) or m) end
+    a,b=c:match("^Slot%s+(%d+):%s*(.+)$")
+    if a then return "ช่อง "..a..": "..b end
+    a=c:match("^(%d+)%s+rows?$")
+    if a then return a.." รายการ" end
+    a=c:match("^Preset%s+(%d+)$")
+    if a then return "พรีเซ็ต "..a end
+    a=c:match("^([%d%.]+)%s+studs?$")
+    if a then return a.." สตัด" end
+    a=c:match("^(%d+)%s+s$")
+    if a then return a.." วินาที" end
+    a=c:match("^(%d+)m up$")
+    if a then return "ใช้งาน "..a.." นาที" end
+    a=c:match("^Login Rewards:%s*(.+)$")
+    if a then return "รางวัลล็อกอิน: "..a end
+    a=c:match("^Expires:%s*(.+)$")
+    if a then return "หมดอายุ: "..(exact(a) or a) end
+    a,b=c:match("^(.-)%s*>%s*(.-)$")
+    if a and exact(a) and exact(b) then return exact(a).." > "..exact(b) end
+    -- Translate only known full dropdown choices; do not touch IDs/names.
+    if c:find(",",1,true) then
+        local values={}
+        for part in (c..","):gmatch("(.-),") do
+            part=part:match("^%s*(.-)%s*$")
+            local th=exact(part)
+            if not th then values=nil; break end
+            values[#values+1]=th
+        end
+        if values and #values>1 then return table.concat(values,", ") end
+    end
+    -- Shared exact translations only; old egg-specific partial rules are skipped.
+    return LOWER[string.lower(c)]
+end
+
 --========================================================
 -- HELPERS
 --========================================================
@@ -1951,6 +2370,18 @@ local function TranslateLine(line, mapMode)
 
     if c=="" then
         return line
+    end
+
+    if mapMode=="TOWER_DEFENSE" then
+        local plain=c:gsub("<[^>]+>","")
+        local mapped=TranslateTDLine(plain)
+        if not mapped then return line end
+        if plain~=c then
+            local replaced,count=c:gsub(EscapePattern(plain),function() return mapped end,1)
+            if count==0 then return line end -- preserve split RichText markup
+            return lead..replaced..tail
+        end
+        return lead..mapped..tail
     end
 
     -- Map-specific dictionary applies ONLY inside Break and Steal UI.
@@ -2628,7 +3059,12 @@ local SIGNATURES={
 "auto place best",
 }
 
+local function IsTDWindowTitle(text)
+    return IS_TD_UNIVERSE and type(text)=="string"
+        and string.lower(Clean(text))=="bigfroot"
+end
 local function IsBFSignature(text)
+    if IsTDAnchor(text) or IsTDWindowTitle(text) then return true end
     if type(text)~="string" then
         return false
     end
@@ -2744,6 +3180,12 @@ local function IsBreakStealAnchor(raw)
 end
 
 local function DetectBFMapMode(root)
+    -- GameId is the universe, shared by lobby and battle places.
+    -- This branch is only reached for a claimed BF UI, not the entire game UI.
+    if IS_TD_UNIVERSE then return "TOWER_DEFENSE" end
+    for _,o in ipairs(root:GetDescendants()) do
+        if IsText(o) and IsTDAnchor(GetRawText(o)) then return "TOWER_DEFENSE" end
+    end
     -- Strong, exclusive markers only. Generic labels such as 'Auto Sell',
     -- 'Farm', 'Diamonds' are deliberately not enough to switch the map.
     for _,o in ipairs(root:GetDescendants()) do
@@ -2906,8 +3348,23 @@ local function ApplyText(object)
 
     pcall(function()
         local mode=ModeForTextObject(object)
+        if mode=="LEGACY" and not object:IsA("TextBox") and IsTDAnchor(GetRawText(object)) then
+            local node=object
+            while node and not MapModeByRoot[node] do node=node.Parent end
+            if node and MapModeByRoot[node]=="LEGACY" then
+                MapModeByRoot[node]="TOWER_DEFENSE"
+                mode="TOWER_DEFENSE"
+                task.defer(function()
+                    if node.Parent and MapModeByRoot[node]=="TOWER_DEFENSE" then
+                        for _,o in ipairs(node:GetDescendants()) do
+                            if IsText(o) then ApplyText(o) end
+                        end
+                    end
+                end)
+            end
+        end
         -- Do not modify fields the user types into on the new map.
-        if mode=="BREAK_STEAL" and object:IsA("TextBox") then
+        if (mode=="BREAK_STEAL" or mode=="TOWER_DEFENSE") and object:IsA("TextBox") then
             return
         end
         local old=object.Text
@@ -3064,8 +3521,8 @@ local function ApplyBFRoot(root)
                     and object.Parent
                 then
                     if MapModeByRoot[root]=="LEGACY"
-                        and IsBreakStealAnchor(GetRawText(object)) then
-                        MapModeByRoot[root]="BREAK_STEAL"
+                        and (IsTDAnchor(GetRawText(object)) or IsBreakStealAnchor(GetRawText(object))) then
+                        MapModeByRoot[root]=IsTDAnchor(GetRawText(object)) and "TOWER_DEFENSE" or "BREAK_STEAL"
                         for _,existingObject in ipairs(root:GetDescendants()) do
                             if IsText(existingObject) then ApplyText(existingObject) end
                         end
@@ -3110,8 +3567,9 @@ local function ApplyBFRoot(root)
                     or MapModeByRoot[root]~="LEGACY" then
                     return
                 end
-                if DetectBFMapMode(root)=="BREAK_STEAL" then
-                    MapModeByRoot[root]="BREAK_STEAL"
+                local detected=DetectBFMapMode(root)
+                if detected~="LEGACY" then
+                    MapModeByRoot[root]=detected
                     for _,o in ipairs(root:GetDescendants()) do
                         if IsText(o) then ApplyText(o) end
                     end
@@ -3218,8 +3676,8 @@ local function CheckNewText(object)
             or object:IsDescendantOf(root)
         then
             if MapModeByRoot[root]=="LEGACY"
-                and IsBreakStealAnchor(text) then
-                MapModeByRoot[root]="BREAK_STEAL"
+                and (IsTDAnchor(text) or IsBreakStealAnchor(text)) then
+                MapModeByRoot[root]=IsTDAnchor(text) and "TOWER_DEFENSE" or "BREAK_STEAL"
                 for _,existingObject in ipairs(root:GetDescendants()) do
                     if IsText(existingObject) then ApplyText(existingObject) end
                 end
@@ -3283,7 +3741,23 @@ end
 -- FALLBACK
 --========================================================
 
+local function HasTDWindowMarker(root)
+    if IsText(root) and (IsTDAnchor(GetRawText(root)) or IsTDWindowTitle(GetRawText(root))) then return true end
+    for _,o in ipairs(root:GetDescendants()) do
+        if IsText(o) and (IsTDAnchor(GetRawText(o)) or IsTDWindowTitle(GetRawText(o))) then return true end
+    end
+    return false
+end
 local function CheckCandidates()
+    -- Also discover windows that existed before the translator started.
+    -- Only for this universe and only during the existing bounded startup checks.
+    if IS_TD_UNIVERSE then
+        for _,container in ipairs(ROOTS) do
+            for _,child in ipairs(container:GetChildren()) do
+                if not ClaimedRoots[child] then NewCandidates[child]=true end
+            end
+        end
+    end
     for root,_ in pairs(
         NewCandidates
     ) do
@@ -3291,11 +3765,11 @@ local function CheckCandidates()
             and root.Parent
             and not ClaimedRoots[root]
         then
-            local score=
-                ScoreRoot(root)
-
-            if score>=3 then
-                ApplyBFRoot(root)
+            if IS_TD_UNIVERSE then
+                if HasTDWindowMarker(root) then ApplyBFRoot(root) end
+            else
+                local score=ScoreRoot(root)
+                if score>=3 then ApplyBFRoot(root) end
             end
         end
     end
@@ -3348,14 +3822,15 @@ end
 --========================================================
 
 print(
-    "✅ ZIGZAG BF Translator V2.6.5 TWO MAP POPUP THAI armed"
+    "✅ ZIGZAG BF Translator V2.6.8 TD STAGE THAI armed"
 )
 
 --========================================================
 -- LOAD BF
 --========================================================
 
-task.spawn(function()
+if not ZIGZAG_TRANSLATOR_ONLY then
+ task.spawn(function()
     local ok,source=
         pcall(function()
             return game:HttpGet(
@@ -3392,6 +3867,7 @@ task.spawn(function()
         )
     end
 end)
+end -- translation-only mode leaves BigFroot's own startup untouched
 
 --========================================================
 -- STARTUP FALLBACK
@@ -3436,7 +3912,7 @@ task.delay(
                 "SendNotification",
                 {
                     Title="🥭 BigFroot ภาษาไทย",
-                    Text="ZIGZAG V2.6.5 | Multi-Map + Popup Thai",
+                    Text="ZIGZAG V2.6.8 | TD Stage Thai",
                     Duration=5
                 }
             )
@@ -3449,7 +3925,7 @@ task.delay(
 --========================================================
 
 print("========================================")
-print("✅ BIGFROOT THAI - ZIGZAG V2.6.5 TWO MAP + DROPDOWN THAI FULL MERGED")
+print("✅ BIGFROOT THAI - ZIGZAG V2.6.8 THREE MAP + TOWER DEFENSE STAGE THAI FULL MERGED")
 print("✅ WORKING V2.5.2 BASE PRESERVED")
 print("✅ V2.4 TRANSLATOR ENGINE PRESERVED")
 print("✅ BFLoader INCLUDED")
@@ -3485,4 +3961,47 @@ print("✅ BREAK AND STEAL: POPUP DROPDOWN CHOICES TRANSLATED IN EVERY COPY")
 print("✅ LEGACY STEAL AN EGG DICTIONARY UNCHANGED")
 print("✅ NO RENDERSTEPPED TRANSLATION")
 print("✅ NO PERMANENT FULL SCAN")
-print("========================================")
+print("========================================")]====]
+local bootstrap=[====[local function start(source, bootstrap, only)
+    local td = game.GameId == 7660436108
+    local env
+    if td and type(getgenv)=="function" then
+        local ok, result=pcall(getgenv)
+        if ok and type(result)=="table" then env=result end
+    end
+    -- Avoid duplicate translator listeners if the whole file also auto-runs.
+    local marker="ZIGZAG_BF_TD_TRANSLATOR_V268"
+    if env and env[marker]==game then return end
+    local f,err=loadstring(source)
+    if not f then warn("[ZIGZAG] Translation load error:",err); return end
+    if env then env[marker]=game end
+    local ok,issue=pcall(f,only)
+    if not ok then
+        if env then env[marker]=nil end
+        warn("[ZIGZAG] Translation startup error:",issue)
+        return
+    end
+    if not td then return end
+    local queue=queue_on_teleport or queueonteleport
+    if type(queue)~="function" and type(syn)=="table" then queue=syn.queue_on_teleport end
+    if type(queue)~="function" then
+        warn("[ZIGZAG] Executor has no teleport queue; run the Thai translator again in the next place.")
+        return
+    end
+    -- Queue translation only. Never start BF again from this payload.
+    -- Use a long string delimiter that cannot occur in the enclosed source.
+    local function literal(value)
+        local eq="===="
+        while value:find("]"..eq.."]",1,true) do eq=eq.."=" end
+        return "["..eq.."["..value.."]"..eq.."]"
+    end
+    local payload="local source="..literal(source).."\nlocal bootstrap="..literal(bootstrap).."\n"..bootstrap.."\nstart(source,bootstrap,true)"
+    -- Do not translate or queue into unrelated experiences after a teleport.
+    payload="if game.GameId ~= 7660436108 then return end\n"..payload
+    local queued,why=pcall(queue,payload)
+    if not queued then warn("[ZIGZAG] Teleport translation queue failed:",why) end
+end
+]====]
+local launch,err=loadstring(bootstrap.."\nreturn start")
+if not launch then warn(err); return end
+launch()(source,bootstrap,false)
